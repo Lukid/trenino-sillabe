@@ -37,7 +37,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 /* Treno: --u è il lato di un vagone */
 .casa { --u: min(26vw, 18vh, 9rem); }
 .unisci { --u: min(27vw, 30vh, 15rem); }
-.componi { --u: min(20vw, 24vh, 12rem); }
+.componi .treno { --u: min(calc(94vw / (1.4 + 1.07 * var(--n))), 24vh, 12rem); }
+.livelli { --u: min(calc((100vw - 8.5rem) / 5.6), 15vh, 6.6rem); }
 .finale { --u: min(20vw, 22vh, 9rem); }
 .treno { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * .06);
   padding: 0 2vw calc(var(--u) * .06); border-bottom: .5rem solid var(--prugna); }
@@ -78,6 +79,16 @@ button.loco { touch-action: none; cursor: grab; z-index: 1; }
 button.loco:not(:disabled):not(.in-mano) { animation: invito 1s ease-in-out 5s 3; }
 .avanti { width: 6rem; height: 6rem; background: var(--sole); font-size: 2.8rem; }
 
+.tante .tessera { margin: .4rem; padding: .6rem; min-width: 4.4rem; font-size: clamp(1.9rem, 7vw, 3.2rem); }
+
+/* Scelta del treno */
+.livelli main { align-items: center; justify-content: space-evenly; padding: .5rem 1rem 1rem; }
+.livelli main button { display: flex; align-items: center; gap: 1rem; width: min(100%, 46rem); padding: .6rem 1rem; border-radius: 1.2rem; background: var(--bianco); }
+.livelli b { flex: none; width: 3.5rem; font-size: 2.6rem; line-height: 1; }
+.livelli .treno { flex: 1; min-width: 0; padding-left: 0; padding-right: 0; justify-content: flex-start; }
+.livelli .vagone { background: var(--sole); }
+.livelli main button:active { transform: scale(.97); }
+
 /* Ascolta */
 .ascolta main { align-items: center; justify-content: center; padding: .75rem; }
 .ascolta table { border-spacing: clamp(.2rem, 1vmin, .6rem); }
@@ -100,7 +111,7 @@ button.loco:not(:disabled):not(.in-mano) { animation: invito 1s ease-in-out 5s 3
 @keyframes no { 25%, 75% { transform: translateX(-.6rem); } 50% { transform: translateX(.6rem); } }
 @media (max-height: 30rem) { header { position: absolute; z-index: 6; } .tappe { flex-direction: column; padding: 0; gap: .3rem; position: absolute; top: 5.5rem; left: 2.3rem; } .tappe li { width: 1rem; height: 1rem; }
   .casa main { gap: .75rem; padding: .5rem; } .casa nav { flex-wrap: nowrap; } .casa .loco { display: none; }
-  .unisci { --u: min(27vw, 27vh); } .premio { min-height: 6rem; } .tessera { padding: .5rem .9rem; font-size: 2.4rem; } .prato { min-height: 26vh; padding: .5rem; } .avanti { width: 4.5rem; height: 4.5rem; } }
+  .livelli { --u: min(calc((100vw - 14rem) / 5.6), 15vh); } .livelli main { padding-left: 6rem; } .livelli main button { padding: .3rem 1rem; } .unisci { --u: min(27vw, 27vh); } .premio { min-height: 6rem; } .tessera { padding: .5rem .9rem; font-size: 2.4rem; } .prato { min-height: 26vh; padding: .5rem; } .avanti { width: 4.5rem; height: 4.5rem; } }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
   .passa { width: auto; flex-wrap: wrap; }
@@ -131,4 +142,7 @@ button.loco:not(:disabled):not(.in-mano) { animation: invito 1s ease-in-out 5s 3
 }
 @media (max-height: 30rem) {
   .casa nav { width: 100%; } .gioco { width: auto; flex: 1 1 0; min-width: 0; font-size: 1.3rem; } .mini { gap: .3rem; font-size: 2.2rem; } .mini b { padding: .3rem; font-size: 1.3rem; }
+}
+@media (max-height: 30rem) {
+  .tante .tessera { margin: .25rem; padding: .5rem .4rem; min-width: 3.6rem; font-size: 1.9rem; }
 }

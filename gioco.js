@@ -160,24 +160,31 @@ function unisci(giro, n) {
 }
 
 // --- COMPONI: LU + NA = luna ---
-const mazzi = { facili: [], lunghe: [] };
-// Pesca n parole; quelle già uscite tornano solo quando il mazzo è finito.
-function pesca(tipo, n) {
-  const mazzo = mazzi[tipo];
-  if (mazzo.length < n) {
-    const tutte = PAROLE.filter(p => p.sill.every(s => s.length < 3) === (tipo === "facili"));
-    mazzo.push(...mescola(tutte.filter(p => !mazzo.includes(p))));
-  }
+const LIVELLI = [
+  { segno: "2", nome: "Parole di due sillabe", vagoni: 2, va: n => n === 2 },
+  { segno: "3", nome: "Parole di tre sillabe", vagoni: 3, va: n => n === 3 },
+  { segno: "4+", nome: "Parole di quattro o cinque sillabe", vagoni: 4, va: n => n > 3 },
+];
+
+function iniziaComponi() {
+  schermata("livelli", `<main><h1 class="nascosto">Scegli il treno</h1>${LIVELLI.map(l =>
+    `<button aria-label="${l.nome}"><b>${l.segno}</b><span class="treno" aria-hidden="true"><span class="loco">${LOCO}</span>${`<span class="vagone"></span>`.repeat(l.vagoni)}</span></button>`).join("")}</main>`);
+  app.querySelectorAll("main button").forEach((b, i) => b.onclick = () => partitaComponi(LIVELLI[i]));
+}
+
+// Pesca le parole del livello; quelle già uscite tornano solo quando il mazzo è finito.
+function pesca(livello, n) {
+  const mazzo = livello.mazzo = livello.mazzo || [];
+  if (mazzo.length < n) mazzo.push(...mescola(PAROLE.filter(p => livello.va(p.sill.length) && !mazzo.includes(p))));
   return mazzo.splice(0, n);
 }
 
-function iniziaComponi() {
-  const corte = (a, b) => a.sill.length - b.sill.length;
-  componi([...pesca("facili", 3).sort(corte), ...pesca("lunghe", 2).sort(corte)], 0);
+function partitaComponi(livello) {
+  componi(pesca(livello, TURNI).sort((a, b) => a.testo.length - b.testo.length), 0, () => partitaComponi(livello));
 }
 
-function componi(giro, n) {
-  if (n === giro.length) return finale(giro.map(x => x.img), iniziaComponi);
+function componi(giro, n, ancora) {
+  if (n === giro.length) return finale(giro.map(x => x.img), ancora);
   const { img, sill, testo } = giro[n];
   // Tra le parole con sillabe di tre lettere anche l'intruso è di tre lettere, altrimenti si riconosce a occhio.
   const lunga = sill.some(s => s.length > 2);
@@ -185,8 +192,8 @@ function componi(giro, n) {
   schermata("componi", `<main>
     <h1 class="nascosto">Componi la parola</h1>
     <div class="premio"><button class="figura" id="figura" aria-label="Ascolta la parola ${testo.toUpperCase()}"><span aria-hidden="true">${img}</span><span class="orecchio" aria-hidden="true">🔊</span></button></div>
-    <div class="treno"><div class="loco">${LOCO}<span class="segno" aria-hidden="true">${img}</span></div>${sill.map(() => `<div class="vagone vuoto"></div>`).join("")}</div>
-    <div class="prato">${mescola([...sill, intruso]).map(s => `<button class="tessera" data-s="${s}">${colora(s)}</button>`).join("")}
+    <div class="treno" style="--n:${sill.length}"><div class="loco">${LOCO}<span class="segno" aria-hidden="true">${img}</span></div>${sill.map(() => `<div class="vagone vuoto"></div>`).join("")}</div>
+    <div class="prato${sill.length > 3 ? " tante" : ""}">${mescola([...sill, intruso]).map(s => `<button class="tessera" data-s="${s}">${colora(s)}</button>`).join("")}
       <button class="tondo avanti" id="avanti" aria-label="Avanti" hidden>▶︎</button></div>
   </main>`, n);
   const posti = [...app.querySelectorAll(".vagone")];
@@ -225,7 +232,7 @@ function componi(giro, n) {
   async function vinto(detta) {
     stato.textContent = `Giusto! ${testo.toUpperCase()}`;
     app.querySelectorAll(".tessera").forEach(t => t.hidden = true);
-    mostraAvanti(() => componi(giro, n + 1));
+    mostraAvanti(() => componi(giro, n + 1, ancora));
     $("#figura").classList.add("salta");
     $(".treno").classList.add("festa");
     if (await detta) voce.di(testo);

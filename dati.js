@@ -15,6 +15,16 @@ const PAROLE = [
   // con sillabe di tre lettere
   ["🐯", "ti", "gre"], ["🌌", "spa", "zio"], ["🪐", "pia", "ne", "ta"], ["🚂", "tre", "no"], ["🚀", "raz", "zo"],
   ["🌸", "fio", "re"], ["📖", "li", "bro"], ["🎂", "tor", "ta"], ["❤️", "cuo", "re"],
+  // tre sillabe
+  ["✏️", "ma", "ti", "ta"], ["🐌", "lu", "ma", "ca"], ["👑", "co", "ro", "na"], ["🍓", "fra", "go", "la"],
+  ["🐬", "del", "fi", "no"], ["🐧", "pin", "gui", "no"], ["🦋", "far", "fal", "la"], ["🏰", "ca", "stel", "lo"],
+  // quattro
+  ["🍅", "po", "mo", "do", "ro"], ["☎️", "te", "le", "fo", "no"], ["🐢", "tar", "ta", "ru", "ga"],
+  ["🐘", "e", "le", "fan", "te"], ["🚦", "se", "ma", "fo", "ro"], ["🦄", "u", "ni", "cor", "no"],
+  ["⛈️", "tem", "po", "ra", "le"], ["🦕", "di", "no", "sau", "ro"], ["🐊", "coc", "co", "dril", "lo"],
+  // cinque
+  ["🌈", "ar", "co", "ba", "le", "no"], ["🦏", "ri", "no", "ce", "ron", "te"], ["🚗", "au", "to", "mo", "bi", "le"],
+  ["🚁", "e", "li", "cot", "te", "ro"], ["✈️", "a", "e", "ro", "pla", "no"],
 ].map(([img, ...sill]) => ({ img, sill, testo: sill.join("") }));
 const FRASI = { bravissimo: "Bravissimo!" };
 // Le sillabe che servono alle parole e non stanno nella tabella di base.

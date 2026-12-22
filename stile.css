@@ -1,0 +1,130 @@
+@font-face { font-family: Andika; src: url(andika.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  --cielo: #bfe6f5; --prato: #6cbf6a; --prugna: #33264a; --sole: #ffc928;
+  --voc: #c2213a; --cons: #1b4aa6; --bianco: #fff;
+}
+*, ::before, ::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; touch-action: manipulation; background: var(--cielo); color: var(--prugna); font: 700 1.125rem/1.4 Andika, "Trebuchet MS", sans-serif; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; opacity: 1; color: inherit; }
+:focus-visible { outline: .25rem solid var(--prugna); outline-offset: .2rem; border-radius: .5rem; }
+.nascosto { position: absolute; top: 0; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.voc { color: var(--voc); } .cons { color: var(--cons); }
+
+#app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; -webkit-user-select: none; }
+header { display: flex; align-items: center; gap: 1rem; padding: .75rem 1rem 0; }
+main { flex: 1; display: flex; flex-direction: column; }
+.tondo { width: 4rem; height: 4rem; flex: none; border-radius: 50%; background: var(--bianco); font-size: 1.9rem; line-height: 1; }
+.tondo:active, .gioco:active, .tessera:active { scale: .95; }
+.tappe { display: flex; gap: .6rem; margin: 0 auto; padding: 0 4rem 0 0; list-style: none; }
+.tappe li { width: 1.3rem; height: 1.3rem; border-radius: 50%; border: .2rem solid var(--prugna); }
+.tappe .fatta { background: var(--prugna); }
+.tappe .ora { background: var(--sole); scale: 1.25; }
+
+/* Casa */
+.casa main { align-items: center; justify-content: center; gap: 2rem; padding: 1.5rem 1rem; text-align: center;
+  background: linear-gradient(transparent 78%, var(--prato) 78%); }
+.casa h1 { margin: 0; font-size: clamp(1.9rem, 7vw, 3.6rem); line-height: 1.1; }
+.casa nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem; }
+.gioco { width: min(17rem, 86vw); padding: 1rem 1rem .8rem; border-radius: 1.5rem 1.5rem .4rem .4rem; background: var(--bianco);
+  border-bottom: .6rem solid var(--prugna); font-size: 1.6rem; }
+.mini { display: flex; justify-content: center; align-items: center; gap: .5rem; height: 5rem; font-size: 3.2rem; line-height: 1; }
+.mini i { font-style: normal; font-size: 2rem; }
+.mini b { padding: .5rem; border-radius: .5rem; background: var(--sole); font-size: 1.7rem; }
+.casa a, .registra a { color: var(--prugna); padding: .6rem; font-size: 1rem; }
+
+/* Treno: --u è il lato di un vagone */
+.casa { --u: min(26vw, 18vh, 9rem); }
+.unisci { --u: min(27vw, 30vh, 15rem); }
+.componi { --u: min(20vw, 24vh, 12rem); }
+.finale { --u: min(20vw, 22vh, 9rem); }
+.treno { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * .06);
+  padding: 0 2vw calc(var(--u) * .06); border-bottom: .5rem solid var(--prugna); }
+.unisci .treno { justify-content: space-between; padding-inline: 6vw 10vw; }
+.loco { position: relative; flex: none; width: calc(var(--u) * 1.25); line-height: 0; transition: transform .35s ease-out; }
+.loco svg { width: 100%; display: block; }
+.loco .segno { position: absolute; left: 55%; top: 22%; width: 33%; height: 39%; display: grid; place-items: center; font-size: calc(var(--u) * .38); line-height: 1; transition: opacity .3s; }
+button.loco { touch-action: none; cursor: grab; z-index: 1; }
+.vagone { position: relative; flex: none; width: var(--u); height: calc(var(--u) * .8); margin-bottom: calc(var(--u) * .14); display: grid; place-items: center;
+  background: var(--bianco); border: calc(var(--u) * .045) solid var(--prugna); border-radius: calc(var(--u) * .1); line-height: 1; }
+.vagone::before, .vagone::after { content: ""; position: absolute; bottom: calc(var(--u) * -.19); width: calc(var(--u) * .27); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(var(--sole) 34%, var(--prugna) 37%); }
+.vagone::before { left: 9%; } .vagone::after { right: 9%; }
+.vagone .segno { font-size: calc(var(--u) * .46); }
+.unisci .vagone .segno { font-size: calc(var(--u) * .5); }
+.vuoto { background: #ffffff66; border-style: dashed; }
+.in-mano { transition: none !important; cursor: grabbing; z-index: 5; }
+.unito .loco .segno { opacity: 0; }
+.unito .vagone .segno, .componi .vagone .segno { animation: arriva .4s ease-out; }
+.parte { animation: parte .8s ease-in forwards; }
+.festa .vagone { animation: salta .5s ease-in-out 2; }
+.festa .vagone:nth-child(3) { animation-delay: .12s; } .festa .vagone:nth-child(4) { animation-delay: .24s; }
+
+.premio { flex: 1; min-height: 9rem; display: grid; place-items: center; padding: .5rem; }
+.unisci .premio { min-height: calc(clamp(4.5rem, 20vh, 9rem) * 1.1 + clamp(1.8rem, 6vh, 3rem) * 1.4 + 1.5rem); }
+.figura { position: relative; display: grid; justify-items: center; font-size: clamp(4.5rem, 20vh, 9rem); line-height: 1.1; }
+.figura strong { font-size: clamp(1.8rem, 6vh, 3rem); }
+.figura mark { color: inherit; background: var(--sole); border-radius: .3rem; padding: 0 .15em; }
+.orecchio { position: absolute; right: -2.8rem; bottom: .5rem; font-size: 2rem; }
+.salta { animation: salta .6s ease-in-out 2; }
+.prato { min-height: 30vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; padding: 1rem; background: var(--prato); }
+.tessera { min-width: 5.4rem; padding: .7rem .9rem; border-radius: .9rem; background: var(--bianco); border-bottom: .4rem solid var(--prugna);
+  font-size: clamp(2.2rem, 9vw, 3.6rem); line-height: 1; touch-action: none; cursor: grab; transition: transform .25s ease-out; }
+.usata { visibility: hidden; }
+.no { animation: no .45s; }
+.avanti { width: 6rem; height: 6rem; background: var(--sole); font-size: 2.8rem; }
+
+/* Ascolta */
+.ascolta main { align-items: center; justify-content: center; padding: .75rem; }
+.ascolta table { border-spacing: clamp(.2rem, 1vmin, .6rem); }
+.ascolta th button, .ascolta td button { width: min(14.5vw, 12.5vh, 7rem); height: min(14.5vw, 12.5vh, 6rem); border-radius: .7rem; background: var(--bianco); font-size: min(7.2vw, 6.6vh, 3rem); line-height: 1; }
+.ascolta th button { background: var(--sole); }
+.ascolta button:active { scale: 1.15; }
+
+/* Finale */
+.finale h1 { flex: 1; display: grid; place-items: center; margin: 0; font-size: clamp(2.4rem, 11vw, 6rem); }
+.finale .treno { justify-content: flex-start; }
+.passa { width: max-content; animation: passa 9s linear infinite; }
+.finale main { background: linear-gradient(var(--prugna), var(--prugna)) 0 calc(100% - 30vh) / 100% .5rem no-repeat; }
+.finale .treno { border: 0; margin-bottom: .5rem; }
+
+@keyframes arriva { from { scale: .3; } 70% { scale: 1.2; } }
+@keyframes salta { 50% { transform: translateY(-14%) rotate(3deg); } }
+@keyframes parte { to { transform: translateX(-110vw); } }
+@keyframes passa { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+@keyframes no { 25%, 75% { transform: translateX(-.6rem); } 50% { transform: translateX(.6rem); } }
+@media (max-height: 30rem) { header { position: absolute; z-index: 6; } .tappe { flex-direction: column; padding: 0; gap: .3rem; position: absolute; top: 5.5rem; left: 2.3rem; } .tappe li { width: 1rem; height: 1rem; }
+  .casa main { gap: .75rem; padding: .5rem; } .casa nav { flex-wrap: nowrap; } .casa .loco { display: none; }
+  .unisci { --u: min(27vw, 27vh); } .premio { min-height: 6rem; } .tessera { padding: .5rem .9rem; font-size: 2.4rem; } .prato { min-height: 26vh; padding: .5rem; } .avanti { width: 4.5rem; height: 4.5rem; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+  .passa { width: auto; flex-wrap: wrap; }
+}
+
+/* Registrazione (per i grandi) */
+.registra { background: var(--bianco); }
+.registra main { display: block; max-width: 46rem; margin: auto; padding: 1.25rem 1rem 3rem; }
+.registra h1 { margin: .5rem 0; font-size: 1.8rem; line-height: 1.2; }
+.registra h2 { margin: 1.25rem 0 .5rem; font-size: 1.1rem; }
+.pannello { margin: 1.25rem 0; padding: 1.25rem; border-radius: 1rem; background: var(--cielo); text-align: center; }
+#cosa { margin: 0; font-size: clamp(3rem, 15vw, 6rem); line-height: 1.15; }
+#aiuto, #esito { min-height: 1.6em; margin: .4rem 0; }
+.comandi { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.comandi button, .scarica { min-height: 3.2rem; padding: .5rem 1.2rem; border-radius: .7rem; background: var(--bianco); border: .15rem solid var(--prugna); }
+.comandi #rec, .scarica { background: var(--prugna); color: var(--bianco); }
+.comandi #rec.attivo { background: var(--voc); }
+.comandi button:disabled, .scarica:disabled { opacity: .45; }
+.elenco { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.elenco button { min-width: 3rem; min-height: 2.75rem; padding: .2rem .6rem; border-radius: .5rem; border: .12rem solid var(--prugna); }
+.elenco .fatto { background: #d5efd3; }
+.elenco [aria-current] { background: var(--sole); }
+
+/* Casa sui telefoni: tre giochi sempre visibili */
+@media (max-width: 40rem) and (min-height: 30.01rem) {
+  .casa main { gap: 1rem; } .casa nav { gap: .75rem; } .casa { --u: min(26vw, 13vh); }
+  .gioco { padding: .5rem; font-size: 1.3rem; border-bottom-width: .4rem; } .mini { height: 3.5rem; font-size: 2.4rem; }
+}
+@media (max-height: 30rem) {
+  .casa nav { width: 100%; } .gioco { width: auto; flex: 1 1 0; min-width: 0; font-size: 1.3rem; } .mini { gap: .3rem; font-size: 2.2rem; } .mini b { padding: .3rem; font-size: 1.3rem; }
+}

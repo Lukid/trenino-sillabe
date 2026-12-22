@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registra la voce - Il trenino delle sillabe</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body class="registra">
+<main>
+  <a href="index.html">Torna ai giochi</a>
+  <h1>Registra la voce</h1>
+  <p>Premi Registra, aspetta "Parla ora", pronuncia il suono, aspetta un attimo e premi Ferma. Ogni suono si salva da solo in questo browser e i giochi lo usano subito.</p>
+  <section class="pannello" aria-label="Suono da registrare">
+    <p id="cosa" aria-live="polite"></p>
+    <p id="aiuto"></p>
+    <div class="comandi">
+      <button id="rec">Registra</button>
+      <button id="riascolta">Riascolta</button>
+      <button id="prossimo">Avanti</button>
+    </div>
+    <p id="esito" role="status"></p>
+  </section>
+  <button class="scarica" id="scarica">Scarica voce.js</button>
+  <p>Alla fine scarica voce.js e mettilo nella cartella del gioco, al posto di quello che c'è già. Così la voce funziona anche sugli altri dispositivi.</p>
+  <div id="elenco"></div>
+</main>
+<script src="voce.js"></script>
+<script src="dati.js"></script>
+<script src="registra.js"></script>
+</body>
+</html>

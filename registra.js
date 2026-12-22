@@ -7,6 +7,7 @@ const AIUTI = {
   Parole: "Detta normalmente.",
   Frasi: "Con entusiasmo!",
 };
+const esempio = k => PAROLE.find(p => p.sill.includes(k));
 const HZ = 22050;
 let i = 0, flusso, registratore, occupato = false;
 const scritta = k => FRASI[k] ?? (/^(.)\1\1$/.test(k) ? k : k.toUpperCase());
@@ -15,7 +16,7 @@ const pausa = ms => new Promise(r => setTimeout(r, ms));
 function mostra() {
   const { k, gruppo } = tutti[i];
   $("cosa").textContent = scritta(k);
-  $("aiuto").textContent = AIUTI[gruppo];
+  $("aiuto").textContent = gruppo === "Altre sillabe" ? `Come in ${esempio(k).testo.toUpperCase()}.` : AIUTI[gruppo];
   const attivo = registratore?.state === "recording";
   $("rec").textContent = attivo ? "Ferma" : voce.clip[k] ? "Registra di nuovo" : "Registra";
   $("rec").classList.toggle("attivo", attivo);
@@ -117,7 +118,12 @@ $("elenco").innerHTML = DA_REGISTRARE.map(([g, chiavi]) => `<h2>${g}</h2><ul cla
 document.querySelectorAll("#elenco button").forEach((b, n) => b.onclick = () => { vai(n); scrollTo({ top: 0 }); });
 $("rec").onclick = registra;
 $("riascolta").onclick = () => voce.di(tutti[i].k);
-$("prossimo").onclick = () => vai(i + 1);
+$("prossimo").onclick = () => { // salta i suoni già registrati, finché ne manca qualcuno
+  const manca = n => !voce.clip[tutti[n % tutti.length].k];
+  let n = i + 1;
+  while (n < i + tutti.length && !manca(n)) n++;
+  vai(manca(n) ? n : i + 1);
+};
 $("scarica").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([`window.VOCE = ${JSON.stringify(voce.clip)};\n`], { type: "text/javascript" }));

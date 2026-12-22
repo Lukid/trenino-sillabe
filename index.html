@@ -5,14 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Il trenino delle sillabe</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚂</text></svg>">
+<link rel="apple-touch-icon" href="icona.png">
+<meta name="apple-mobile-web-app-title" content="Trenino">
 <link rel="stylesheet" href="stile.css">
 </head>
 <body>
 <div id="app"></div>
 <p id="stato" class="nascosto" role="status"></p>
 <noscript>Per giocare serve JavaScript attivo.</noscript>
-<script src="voce.js"></script>
 <script src="dati.js"></script>
 <script src="gioco.js"></script>
+<!-- Le registrazioni pesano: arrivano dopo, il gioco intanto è già pronto. -->
+<script src="voce.js" async onload="voce.carica()"></script>
 </body>
 </html>

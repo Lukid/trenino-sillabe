@@ -7,11 +7,21 @@ const PAROLE = [
   ["🌙", "lu", "na"], ["✋", "ma", "no"], ["👃", "na", "so"], ["🍎", "me", "la"],
   ["🐸", "ra", "na"], ["☀️", "so", "le"], ["🌹", "ro", "sa"], ["🍚", "ri", "so"],
   ["🧶", "la", "na"], ["🦁", "le", "o", "ne"], ["🍋", "li", "mo", "ne"], ["🏝️", "i", "so", "la"],
+  ["💡", "lu", "ce"], ["🐺", "lu", "po"], ["🍞", "pa", "ne"], ["🍐", "pe", "ra"], ["🐭", "to", "po"],
+  ["🎲", "da", "do"], ["☝️", "di", "to"], ["🧚", "fa", "ta"], ["🚢", "na", "ve"], ["⛵", "ve", "la"],
+  ["🏍️", "mo", "to"], ["🚲", "bi", "ci"], ["🐶", "ca", "ne"], ["🏠", "ca", "sa"], ["🍇", "u", "va"],
+  ["🐝", "a", "pe"], ["🐋", "ba", "le", "na"], ["🎁", "re", "ga", "lo"], ["🍦", "ge", "la", "to"],
+  ["🥕", "ca", "ro", "ta"], ["🐑", "pe", "co", "ra"],
+  // con sillabe di tre lettere
+  ["🐯", "ti", "gre"], ["🌌", "spa", "zio"], ["🪐", "pia", "ne", "ta"], ["🚂", "tre", "no"], ["🚀", "raz", "zo"],
+  ["🌸", "fio", "re"], ["📖", "li", "bro"], ["🎂", "tor", "ta"], ["❤️", "cuo", "re"],
 ].map(([img, ...sill]) => ({ img, sill, testo: sill.join("") }));
-const FRASI = { ascolta: "Ascolta!", bravissimo: "Bravissimo!", riprova: "Riprova!" };
+const FRASI = { bravissimo: "Bravissimo!" };
+// Le sillabe che servono alle parole e non stanno nella tabella di base.
+const ALTRE_SILLABE = [...new Set(PAROLE.flatMap(p => p.sill))].filter(s => !SILLABE.includes(s) && !VOCALI.includes(s));
 const suono = l => CONSONANTI.includes(l) ? l.repeat(3) : l; // m → "mmm"
 const DA_REGISTRARE = [
-  ["Vocali", VOCALI], ["Consonanti", CONSONANTI.map(suono)], ["Sillabe", SILLABE],
+  ["Vocali", VOCALI], ["Consonanti", CONSONANTI.map(suono)], ["Sillabe", SILLABE], ["Altre sillabe", ALTRE_SILLABE],
   ["Parole", PAROLE.map(p => p.testo)], ["Frasi", Object.keys(FRASI)],
 ];
 
@@ -98,4 +108,4 @@ const voce = {
   },
 };
 
-if (typeof module !== "undefined") module.exports = { VOCALI, CONSONANTI, SILLABE, PAROLE, DA_REGISTRARE };
+if (typeof module !== "undefined") module.exports = { VOCALI, CONSONANTI, SILLABE, ALTRE_SILLABE, PAROLE, DA_REGISTRARE };

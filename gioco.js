@@ -109,7 +109,7 @@ function iniziaUnisci() {
 
 function unisci(giro, n) {
   if (n === giro.length) return finale(giro.map(s => (PAROLE.find(p => p.sill[0] === s) || { img: colora(s) }).img), iniziaUnisci);
-  const s = giro[n], [c, v] = s, parola = PAROLE.find(p => p.sill[0] === s);
+  const s = giro[n], [c, v] = s, parola = mescola(PAROLE.filter(p => p.sill[0] === s))[0];
   const p = schermata("unisci", `<main>
     <h1 class="nascosto">Unisci ${c.toUpperCase()} e ${v.toUpperCase()}</h1>
     <div class="premio" id="premio"></div>
@@ -120,15 +120,16 @@ function unisci(giro, n) {
     <div class="prato"><button class="tondo avanti" id="avanti" aria-label="Avanti" hidden>▶︎</button></div>
   </main>`, n);
   const loco = $("#loco"), vagone = $("#vagone");
-  let unito = false;
+  let unito = false, detta;
   const spazio = () => vagone.offsetLeft - loco.offsetLeft - loco.offsetWidth;
 
-  async function aggancia() {
+  async function aggancia(detta) {
     if (unito) return;
     unito = true;
     loco.disabled = true;
     loco.style.transform = `translate(${spazio()}px, 0)`;
-    await voce.di(suono(c), v);
+    if (detta && await detta) await voce.di(v); // il suono della consonante è già partito col trascinamento
+    else await voce.di(suono(c), v);
     completa();
   }
   // Il vagone può essere toccato durante l'aggancio: la fusione deve arrivare lo stesso.
@@ -147,27 +148,41 @@ function unisci(giro, n) {
     if (finito) voce.di(parola.testo);
   }
   trascinabile(loco, {
-    tocco: aggancia,
-    inizio: () => voce.di(suono(c)),
+    tocco: () => aggancia(),
+    inizio: () => detta = voce.di(suono(c)),
     limita: x => [Math.max(0, Math.min(x, spazio())), 0],
-    lascia: dx => { if (dx < spazio() * 0.6) return false; aggancia(); return true; },
+    lascia: dx => { if (dx < spazio() * 0.6) return false; aggancia(detta); return true; },
   });
   vagone.onclick = () => voce.di($(".unito") ? s : v);
   // Se il telefono viene ruotato, il treno resta agganciato.
   window.onresize = () => { if (unito && p === partita) loco.style.transform = `translate(${spazio()}px, 0)`; };
-  voce.di("ascolta", suono(c), v);
+  if (n === 0) voce.di(suono(c), v); // dal secondo turno prova prima da solo
 }
 
 // --- COMPONI: LU + NA = luna ---
+const mazzi = { facili: [], lunghe: [] };
+// Pesca n parole; quelle già uscite tornano solo quando il mazzo è finito.
+function pesca(tipo, n) {
+  const mazzo = mazzi[tipo];
+  if (mazzo.length < n) {
+    const tutte = PAROLE.filter(p => p.sill.every(s => s.length < 3) === (tipo === "facili"));
+    mazzo.push(...mescola(tutte.filter(p => !mazzo.includes(p))));
+  }
+  return mazzo.splice(0, n);
+}
+
 function iniziaComponi() {
-  componi(mescola(PAROLE).slice(0, TURNI).sort((a, b) => a.sill.length - b.sill.length), 0);
+  const corte = (a, b) => a.sill.length - b.sill.length;
+  componi([...pesca("facili", 3).sort(corte), ...pesca("lunghe", 2).sort(corte)], 0);
 }
 
 function componi(giro, n) {
   if (n === giro.length) return finale(giro.map(x => x.img), iniziaComponi);
   const { img, sill, testo } = giro[n];
-  const intruso = mescola(SILLABE.filter(s => !sill.includes(s)))[0];
-  const p = schermata("componi", `<main>
+  // Tra le parole con sillabe di tre lettere anche l'intruso è di tre lettere, altrimenti si riconosce a occhio.
+  const lunga = sill.some(s => s.length > 2);
+  const intruso = mescola([...SILLABE, ...ALTRE_SILLABE].filter(s => !sill.includes(s) && s.length > 2 === lunga))[0];
+  schermata("componi", `<main>
     <h1 class="nascosto">Componi la parola</h1>
     <div class="premio"><button class="figura" id="figura" aria-label="Ascolta la parola ${testo.toUpperCase()}"><span aria-hidden="true">${img}</span><span class="orecchio" aria-hidden="true">🔊</span></button></div>
     <div class="treno"><div class="loco">${LOCO}<span class="segno" aria-hidden="true">${img}</span></div>${sill.map(() => `<div class="vagone vuoto"></div>`).join("")}</div>
@@ -175,49 +190,62 @@ function componi(giro, n) {
       <button class="tondo avanti" id="avanti" aria-label="Avanti" hidden>▶︎</button></div>
   </main>`, n);
   const posti = [...app.querySelectorAll(".vagone")];
+  let errori = 0;
   $("#figura").onclick = () => voce.di(testo);
 
-  function prova(tessera, posto) {
+  // "detta" è la sillaba già pronunciata quando la tessera è stata presa: non si ripete.
+  function prova(tessera, posto, detta) {
     const s = tessera.dataset.s;
     if (sill[posti.indexOf(posto)] !== s) {
       tessera.classList.remove("no");
       void tessera.offsetWidth; // fa ripartire l'animazione
       tessera.classList.add("no");
       stato.textContent = `${s.toUpperCase()}: riprova`;
-      voce.di(s, "riprova");
+      detta = detta || voce.di(s);
+      if (++errori >= 2) aiuta(detta);
       return false;
     }
+    errori = 0;
+    app.querySelectorAll(".aiuto").forEach(t => t.classList.remove("aiuto"));
     posto.classList.remove("vuoto");
-    posto.innerHTML = `<span class="segno">${colora(s)}</span>`;
+    posto.innerHTML = `<span class="segno${s.length > 2 ? " lungo" : ""}">${colora(s)}</span>`;
     tessera.disabled = true;
     tessera.classList.add("usata");
-    if (posti.some(x => x.classList.contains("vuoto"))) {
-      stato.textContent = `${s.toUpperCase()}: giusto`;
-      voce.di(s);
-    } else vinto(s);
+    detta = detta || voce.di(s);
+    if (posti.some(x => x.classList.contains("vuoto"))) stato.textContent = `${s.toUpperCase()}: giusto`;
+    else vinto(detta);
     return true;
   }
-  async function vinto(ultima) {
-    stato.textContent = `Bravissimo! ${testo.toUpperCase()}`;
+  // Dopo due errori di fila ripete la parola e fa saltellare la tessera giusta.
+  async function aiuta(detta) {
+    const giusta = sill[posti.findIndex(x => x.classList.contains("vuoto"))];
+    $(`[data-s=${giusta}]`).classList.add("aiuto");
+    if (await detta) voce.di(testo);
+  }
+  async function vinto(detta) {
+    stato.textContent = `Giusto! ${testo.toUpperCase()}`;
     app.querySelectorAll(".tessera").forEach(t => t.hidden = true);
     mostraAvanti(() => componi(giro, n + 1));
     $("#figura").classList.add("salta");
     $(".treno").classList.add("festa");
-    if (await voce.di(ultima)) voce.di(testo, "bravissimo");
+    if (await detta) voce.di(testo);
   }
-  app.querySelectorAll(".tessera").forEach(t => trascinabile(t, {
-    tocco: () => prova(t, posti.find(x => x.classList.contains("vuoto"))),
-    inizio: () => voce.di(t.dataset.s),
-    lascia: () => {
-      const r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const posto = posti.find(q => {
-        const b = q.getBoundingClientRect(), m = b.height * 0.4;
-        return q.classList.contains("vuoto") && x > b.left && x < b.right && y > b.top - m && y < b.bottom + m;
-      });
-      return posto ? prova(t, posto) : false;
-    },
-  }));
-  if (p === partita) voce.di("ascolta", testo);
+  app.querySelectorAll(".tessera").forEach(t => {
+    let detta;
+    trascinabile(t, {
+      tocco: () => prova(t, posti.find(x => x.classList.contains("vuoto"))),
+      inizio: () => detta = voce.di(t.dataset.s),
+      lascia: () => {
+        const r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const posto = posti.find(q => {
+          const b = q.getBoundingClientRect(), m = b.height * 0.4;
+          return q.classList.contains("vuoto") && x > b.left && x < b.right && y > b.top - m && y < b.bottom + m;
+        });
+        return posto ? prova(t, posto, detta) : false;
+      },
+    });
+  });
+  voce.di(testo);
 }
 
 // --- ASCOLTA: tabella dei suoni ---
@@ -229,7 +257,6 @@ function ascolta() {
     <tbody>${CONSONANTI.map(c => `<tr><th scope="row">${cella(suono(c), c)}</th>${VOCALI.map(v => `<td>${cella(c + v)}</td>`).join("")}</tr>`).join("")}</tbody>
   </table></main>`);
   app.querySelectorAll("[data-k]").forEach(b => b.onclick = () => voce.di(b.dataset.k));
-  voce.di("ascolta");
 }
 
 function finale(carico, ancora) {
@@ -248,5 +275,5 @@ document.addEventListener("click", () => {
 }, { once: true, capture: true });
 
 casa();
-voce.carica();
+voce.carica(); // subito quelle di questo browser; voce.js richiama carica() quando arriva
 if (window.speechSynthesis) speechSynthesis.getVoices(); // avvia il caricamento delle voci
